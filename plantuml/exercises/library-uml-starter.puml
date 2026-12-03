@@ -20,26 +20,69 @@ hide empty members
 ' (Putting the parent/interface on the LEFT of the arrow keeps it on top, which
 '  is the convention used in these notes.)
 
-abstract class Item {
+class Item {
   - title : String
   - catalogueNumber : String
+  - borrowableDays : int
+  - onLoan : boolean
   + getTitle() : String
   + getCatalogueNumber() : String
+  + getBorrowableDays() : int
+  + getOnLoan() : boolean
+  + borrow() : boolean
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+class Member {
+  - memberId : int
+  - memberName : String
+  - catalogue : Catalogue
+  - lateFeeCents : int
+  + clearLateFee() : void
+  + getMemberId() : int
+  + getMemberName() : String
+  + borrow(item : Item) : boolean
+  + signIn(memberId : int) : boolean
+  + placeHold(item : Item) : boolean
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class Librarian {
+  - catalogue : Catalogue
+  + addItem(item : Item) : boolean
+  + waiveFee(member : Member) : boolean
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
 
-' TODO: add the arrows between all of your types.
+class Hold {
+  - member : Member
+  - item : Item
+  - date : String
+}
 
+
+class Catalogue {
+  - itemList : List<Item>
+  - holdList : List<Hold>
+  + findItem(catalogueNumber : String) : Item
+  + addItem(item : Item) : boolean
+  + saveHold(hold : Hold) : boolean
+}
+
+
+Member --> Catalogue
+Librarian --> Catalogue
+Catalogue --> "0..*" Item : items
+Catalogue --> "0..*" Hold : holds
+Hold --> "1" Member : member
+Hold --> "1" Item : item
+
+note right of Item
+  Books: borrowableDays = 21
+  DVDs: borrowableDays = 7
+  Reference-only items: borrowableDays = 0
+
+  borrow() succeeds only when
+  borrowableDays > 0 and onLoan = false.
+  On success, onLoan becomes true.
+end note
 @enduml
